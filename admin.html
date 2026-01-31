@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Naruto Investment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-logout {
+            background: #f44336;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            color: #FF6B35;
+            margin-bottom: 10px;
+            font-size: 36px;
+        }
+
+        .subtitle {
+            color: #ccc;
+            margin-bottom: 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #FF6B35;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #FF6B35;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .users-table {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(255, 107, 53, 0.2);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            color: #FF6B35;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #FFC107;
+            border: 1px solid #FFC107;
+        }
+
+        .status-approved {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .status-rejected {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-approve {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-reject {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-view {
+            background: #2196F3;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #9C27B0;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 2px solid #f44336;
+            color: #f44336;
+        }
+
+        .alert.success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid #4CAF50;
+            color: #4CAF50;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #ccc;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #FF6B35;
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px 5px;
+            }
+
+            .action-btns {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page de connexion admin -->
+    <div id="loginSection" class="login-container">
+        <div class="login-box">
+            <h2 style="color: #9C27B0; margin-bottom: 30px; text-align: center;">
+                🔐 Accès Administrateur
+            </h2>
+
+            <div id="loginAlert" class="alert"></div>
+
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>Code Administrateur</label>
+                    <input type="password" id="adminCode" required placeholder="Entrez le code admin">
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Se connecter
+                </button>
+            </form>
+
+            <div class="back-link">
+                <a href="login.html">← Retour à la connexion</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Admin -->
+    <div id="dashboardSection" class="dashboard">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">🔐 ADMIN - NARUTO INVESTMENT</div>
+                <button class="btn-logout" onclick="logout()">Déconnexion</button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <h1>Tableau de Bord Administrateur</h1>
+            <p class="subtitle">Gérez les inscriptions et validez les nouveaux utilisateurs</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-label">Total Utilisateurs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pendingUsers">0</div>
+                    <div class="stat-label">En Attente</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="approvedUsers">0</div>
+                    <div class="stat-label">Approuvés</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="rejectedUsers">0</div>
+                    <div class="stat-label">Rejetés</div>
+                </div>
+            </div>
+
+            <div id="adminAlert" class="alert"></div>
+
+            <h2 class="section-title">📋 Inscriptions en Attente</h2>
+            <div class="users-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nom Complet</th>
+                            <th>Date de Naissance</th>
+                            <th>Téléphone</th>
+                            <th>Date d'Inscription</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingUsersTable">
+                        <tr>
+                            <td colspan="6" class="no-data">Aucune inscription en attente</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 class="section-title">👥 Tous les Utilisateurs</h2>
+            <div class="users-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nom Complet</th>
+                            <th>Téléphone</th>
+                            <th>Solde</th>
+                            <th>Date d'Inscription</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allUsersTable">
+                        <tr>
+                            <td colspan="6" class="no-data">Aucun utilisateur</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Code admin par défaut (à changer en production)
+        const ADMIN_CODE = 'NARUTO2025';
+
+        // Vérifier si déjà connecté
+        if (localStorage.getItem('narutoAdminAuth') === 'true') {
+            showDashboard();
+        }
+
+        // Connexion admin
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const code = document.getElementById('adminCode').value;
+            
+            if (code === ADMIN_CODE) {
+                localStorage.setItem('narutoAdminAuth', 'true');
+                showDashboard();
+            } else {
+                showLoginAlert('Code administrateur incorrect.', 'error');
+            }
+        });
+
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            loadDashboard();
+        }
+
+        function logout() {
+            localStorage.removeItem('narutoAdminAuth');
+            location.reload();
+        }
+
+        function loadDashboard() {
+            const users = JSON.parse(localStorage.getItem('narutoUsers')) || [];
+            
+            // Calculer les statistiques
+            const pending = users.filter(u => u.status === 'pending').length;
+            const approved = users.filter(u => u.status === 'approved').length;
+            const rejected = users.filter(u => u.status === 'rejected').length;
+            
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('pendingUsers').textContent = pending;
+            document.getElementById('approvedUsers').textContent = approved;
+            document.getElementById('rejectedUsers').textContent = rejected;
+            
+            // Charger les utilisateurs en attente
+            loadPendingUsers(users);
+            
+            // Charger tous les utilisateurs
+            loadAllUsers(users);
+        }
+
+        function loadPendingUsers(users) {
+            const pendingUsers = users.filter(u => u.status === 'pending');
+            const tbody = document.getElementById('pendingUsersTable');
+            
+            if (pendingUsers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">Aucune inscription en attente</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = pendingUsers.map(user => `
+                <tr>
+                    <td>${user.firstName} ${user.lastName}</td>
+                    <td>${formatDate(user.birthDate)}</td>
+                    <td>${user.phone}</td>
+                    <td>${formatDate(user.registrationDate)}</td>
+                    <td><span class="status-badge status-pending">En Attente</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn btn-approve" onclick="approveUser('${user.id}')">
+                                ✓ Approuver
+                            </button>
+                            <button class="btn btn-reject" onclick="rejectUser('${user.id}')">
+                                ✗ Rejeter
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadAllUsers(users) {
+            const tbody = document.getElementById('allUsersTable');
+            
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">Aucun utilisateur</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.firstName} ${user.lastName}</td>
+                    <td>${user.phone}</td>
+                    <td>${user.balance.toLocaleString()} FCFA</td>
+                    <td>${formatDate(user.registrationDate)}</td>
+                    <td>
+                        <span class="status-badge status-${user.status}">
+                            ${getStatusText(user.status)}
+                        </span>
+                    </td>
+                    <td>
+                        ${user.status === 'pending' ? `
+                            <div class="action-btns">
+                                <button class="btn btn-approve" onclick="approveUser('${user.id}')">
+                                    ✓ Approuver
+                                </button>
+                                <button class="btn btn-reject" onclick="rejectUser('${user.id}')">
+                                    ✗ Rejeter
+                                </button>
+                            </div>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function approveUser(userId) {
+            if (!confirm('Êtes-vous sûr de vouloir approuver cet utilisateur ?')) {
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('narutoUsers')) || [];
+            const userIndex = users.findIndex(u => u.id === userId);
+            
+            if (userIndex !== -1) {
+                users[userIndex].status = 'approved';
+                localStorage.setItem('narutoUsers', JSON.stringify(users));
+                
+                showAdminAlert('Utilisateur approuvé avec succès !', 'success');
+                loadDashboard();
+            }
+        }
+
+        function rejectUser(userId) {
+            if (!confirm('Êtes-vous sûr de vouloir rejeter cet utilisateur ?')) {
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('narutoUsers')) || [];
+            const userIndex = users.findIndex(u => u.id === userId);
+            
+            if (userIndex !== -1) {
+                users[userIndex].status = 'rejected';
+                localStorage.setItem('narutoUsers', JSON.stringify(users));
+                
+                showAdminAlert('Utilisateur rejeté.', 'success');
+                loadDashboard();
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR', { 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit' 
+            });
+        }
+
+        function getStatusText(status) {
+            const texts = {
+                'pending': 'En Attente',
+                'approved': 'Approuvé',
+                'rejected': 'Rejeté'
+            };
+            return texts[status] || status;
+        }
+
+        function showLoginAlert(message, type) {
+            const alertBox = document.getElementById('loginAlert');
+            alertBox.textContent = message;
+            alertBox.className = 'alert ' + type;
+            alertBox.style.display = 'block';
+            
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+
+        function showAdminAlert(message, type) {
+            const alertBox = document.getElementById('adminAlert');
+            alertBox.textContent = message;
+            alertBox.className = 'alert ' + type;
+            alertBox.style.display = 'block';
+            
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
